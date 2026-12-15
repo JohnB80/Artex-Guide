@@ -1,0 +1,151 @@
+Chapter 18. The H T T P A P I.
+
+The console is a client of the same A P I. This chapter walks the calls that match the Northwind path: sign in, create the task, read it, read findings, set a disposition, and decide an approval. It is a worked path, not a catalog of every route. The route table is apiRoutes in server slash server dot go. When a screen exists, prefer the screen. Use the A P I when you are automating something you already understand in the console.
+
+Section 18 point 1. How a call is authenticated.
+
+Sign in:
+
+Use curl to send an H T T P POST to the login endpoint on the local panel, at port 8787. Send a JSON body with username Artex and your actual password. Set the content type to application JSON.
+
+You should see a JSON object with a token field. The token is an H S two fifty-six J W T, valid for seven days, bound to a session row. Send it on later calls:
+
+Save the returned token in the Artex underscore TOKEN environment variable for your shell session. Send an H T T P GET to the health endpoint on port 8787, with an Authorization header containing Bearer followed by that token.
+
+With the token, health includes service, version, and build. Without a token, health returns a JSON object with ok set to true and nothing else.
+
+The A P I looks up usernames without regard to case. Wrong credentials return H T T P 401. Correct credentials for a disabled account return H T T P 403. The Artex account also returns 403 before its password is initialized. Too many attempts are H T T P 429 with Retry-After. A missing or expired token on a protected route is 401. The console treats 401 as a dead session and returns to the login page.
+
+Sign out, which revokes this session. The response is H T T P 204 with no body.
+
+Send an H T T P POST to the auth logout endpoint with the bearer token. The example discards the response body and prints only the H T T P status code.
+
+Change the password with the current token. The fields are old underscore password and new underscore password. A new password must be at least 12 characters and at most 72 bytes. A wrong current password is 403, and the session stays valid. A successful change returns a JSON object with ok set to true and signs out all users, including you. Sign in again.
+
+Current tokens have a session row. For a still-valid legacy Artex token issued before session rows existed, logout returns H T T P 204 but cannot revoke the token. Expiry, password changes, key rotation, account disablement, or a conflicting password migration can end its validity. See Chapter 20.
+
+Send an H T T P POST to the auth change password endpoint with the bearer token and a JSON body. Supply the current password as old underscore password and the replacement as new underscore password.
+
+Protected routes that are not under slash api slash auth slash require the bearer token. Cookie-authenticated browser calls also send a same-origin Origin or Sec-Fetch-Site on POST, PUT, PATCH, and DELETE. A bearer token does not have that extra requirement. Scripts should use the bearer token.
+
+Section 18 point 2. Create the Northwind task.
+
+List profiles and companies so the identifiers in the create call are real:
+
+Send authenticated GET requests to the L L M profiles endpoint and the companies endpoint. Keep the identifiers from both responses.
+
+Create a company if Chapter 5’s sheet has not already done it. scope entries are objects with kind and value fields. kind is domain, ip, cidr, icp, or keyword. Rules created through this operator A P I are operator-approved and may grant egress once the company is linked to a task.
+
+Send an authenticated POST to the companies endpoint. In the JSON body, name the company Northwind Analytics. Its scope array contains one object: kind is domain; value is lab dot northwind dot example.
+
+A duplicate name is H T T P 409. Add further rows with Post request to slash api slash companies slash I D slash scope and a body of a JSON object with the scope array and a reason field. Sending reset colon true on that call replaces the scope. The console path in Chapter 5 remains the one this guide treats as primary, because the scope box classifies free text for you.
+
+Create the task. company underscore identifiers and llm underscore profile underscore identifiers are the identifiers you just listed. Omit turbo to leave it off. Omit target underscore gate to keep Auto (on, because this task has a company).
+
+Send an authenticated POST to the tasks endpoint. Name the task Northwind lab web assessment. Supply the authorized description and goal from Chapter 6: this host only, no changing or deleting data, and a captured request and response for each confirmed case. Set company underscore identifiers and llm underscore profile underscore identifiers to arrays containing the actual identifiers. In this example both are one. Set llm underscore rotate to false.
+
+You should see H T T P 201 and a task object. The I D is a string of digits. A missing profile, a profile without a required key, or a sandbox that is not ready fails the call. The body says which. 503 on create means the sandbox check failed. Chapter 20.
+
+Replace 1 with the identifiers from the list calls. Sending a company I D you do not have is a 400.
+
+Section 18 point 3. Read and control the task.
+
+Send three authenticated GET requests for task one: first to the task itself, then to its egress endpoint, and finally to its outcome endpoint.
+
+Egress is the allowlist and the recent proxy decisions the Overview card shows. Outcome is the end-of-task summary: findings by disposition and severity, retest verdicts, tokens, tool calls, wall time. Outcome is meaningful after the task has produced those records. An early call returns the counts so far.
+
+Pause, resume, or wake planning:
+
+Send an authenticated POST to the control endpoint for task one. In the JSON body, set action to pause.
+
+action is pause, resume, or resume underscore planning. Anything else is 400. A conflict with a task that is being deleted is 409.
+
+One intent:
+
+Send an authenticated POST to the control endpoint for intent ten, within task one. Set action to pause.
+
+action is pause, resume, or cancel. Cancel requires a reason. mode on cancel is soft (the default) or hard.
+
+A message to a worker. Pause the intent first. The body requires message (1 to 4000 characters) and request underscore I D (1 to 128 characters from letters, digits, and hyphen, underscore, dot, and colon). The console generates the I D. From a script, send a fresh I D per send so a retry is distinguishable.
+
+Send an authenticated POST to the messages endpoint for intent ten within task one. Set message to the instruction to stay on the authorized Northwind lab host and not modify data. Set request underscore I D to a fresh value such as Northwind steer one.
+
+Extend the clock, only when the task has a timeout, by between 1 and 3600 seconds:
+
+Send an authenticated POST to the extend endpoint for task one. Set seconds to nine hundred, equivalent to fifteen minutes.
+
+The header button sends 900. A task with no timeout, or a terminal task, answers 409.
+
+Retarget, when the authorized host itself changed:
+
+Send an authenticated POST to the retarget endpoint for task one. Set old underscore host to lab dot northwind dot example and new underscore base underscore url to the H T T P S address of lab2 dot northwind dot example. Only use this when the new host is authorized.
+
+new underscore base underscore url must be http or https with a host. After it returns, approve scope for the new host before you expect connections to succeed. Chapter 11.
+
+Update the model chain:
+
+Send an authenticated PUT to the L L M endpoint for task one. Set llm underscore profile underscore identifiers to the array containing one and two, and llm underscore rotate to true. Use your actual profile identifiers.
+
+Omitting llm underscore rotate on an update keeps the current value. Saving resets exhausted profiles. In-flight calls keep their provider.
+
+Toggle Turbo or the target gate. At least one of name, pinned, plan underscore quiet underscore mode, target underscore gate, or turbo is required. Sending turbo colon true records you and your client address in the task activity, the same way the Overview switch does.
+
+Send an authenticated PATCH to task one with the turbo field set to false.
+
+Section 18 point 4. Findings.
+
+The global list, newest page of 20:
+
+Send an authenticated GET to the exploration findings endpoint, with page set to one and limit set to twenty.
+
+You should see items, total, page, and page underscore size. Omit page and limit and the response is a bare array, capped, which is what the dashboard uses.
+
+One finding:
+
+Send an authenticated GET to the exploration findings endpoint for finding ten.
+
+Set triage:
+
+Send an authenticated PATCH to finding ten, with the JSON status field set to confirmed.
+
+status is one of pending, in underscore progress, confirmed, resolved, fixed, false underscore positive, ignored, duplicate, risk underscore accepted. report underscore state is none, submitted, accepted, rejected, or duplicate. severity is critical, high, medium, or low. At least one of status, report underscore state, severity, name, or vulnclass is required.
+
+Export:
+
+Send an authenticated GET to the findings export endpoint, with format set to md-zip and scope set to all. Curl prints the response headers and writes the body to Northwind findings dot zip.
+
+format is md-single, md-zip, csv, or json. scope is filtered, all, or selected. For selected, pass identifiers as a comma-separated list. The Content-Disposition header carries the filename.
+
+The task report. The body is Markdown text, the same rendering as the Report tab. task selects the task. Omit it and the server uses the active task. H T T P 404 with no active task means there is no active task and you did not pass task.
+
+Send an authenticated GET to the report endpoint, with the task query parameter set to one.
+
+Section 18 point 5. Decide an approval.
+
+List what is waiting:
+
+Send an authenticated GET to the intercept pending endpoint.
+
+Decide one. decision is allowed or denied.
+
+Send an authenticated POST to the decide endpoint for pending interception ten. Set decision to denied in the JSON body.
+
+The actor is recorded as the token’s subject, with the client address. A request that was already decided answers 409.
+
+A batch uses Post request to slash api slash intercept slash pending slash batch-decide with identifiers and one decision. Empty identifiers are rejected. The server caps the batch size.
+
+History:
+
+Send an authenticated GET to the intercept history endpoint.
+
+Filters include status, decision underscore source (model, rule, target, or unknown), and decided underscore by.
+
+This A P I does not bypass the gate. An allowed decision is the same transition as the button. A denied decision is the same as Deny. Turbo decisions appear in the history with decided underscore by of turbo. You do not POST those. The task switch creates them.
+
+Section 18 point 6. Calls to leave alone until you need them.
+
+The route table includes workspace read and write, traffic delete, skill file write, custom tool create, and M C P save. Each of those changes state the agents will trust. Use them after the matching chapter, with the same caution as the button they mirror. Deletes of traffic and of tasks are not reversible from the A P I.
+
+Get request to slash api slash target-gate slash posture is safe to poll. It is the banner’s data. Responses are marked uncacheable.
+
+External M C P clients should use artex-mcp-server (Chapter 14) rather than inventing a second wrapper. That server already refuses to expose approval decisions.

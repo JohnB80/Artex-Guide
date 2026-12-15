@@ -1,0 +1,119 @@
+Chapter 17. Configuration after install.
+
+This chapter is the settings that still change behavior after the panel is up. Database connection, bind address, sandbox mode, budgets, and the shared browser are process settings. They live in dot env or config dot json and take effect when the process starts. Console settings live in Postgres and take effect as each page describes.
+
+Precedence, backup, and key rotation are written up as operations in OPS dot M D in the docs directory. This chapter says what you change and what you should see. Recreate commands are in Chapter 2.
+
+Section 17 point 1. What the console owns.
+
+These are edited in the browser and stored in the database. A restart is not required unless the card says so.
+
+To change model, key, or base U R L, use A I and Tools, then L L M. Saving the active profile takes effect for later calls. In-flight calls finish on the provider they started with.
+
+To fail over when an unpinned agent’s profile is down, use A I and Tools, then L L M, the L L M Pool, Failover sheet. Enable pool is off by default. Off, only the active profile is used. On, an agent without a pinned model moves to the next config on balance, key, rate-limit, and service errors. Also fall back when a pinned config fails is a second switch, also off by default. Recover clears a tripped breaker.
+
+To retry policy, use The retry panel on the same L L M page.
+
+To worker parallelism, use System Settings, worker count. Tasks started after the save.
+
+To traffic capture and retention, global proxy, noise, constraints, noa, web search, Python, chat send key, DNSLog and S S R F verification, use System Settings. Chapter 16.
+
+To prompts, skills, tools, M C P, use Chapters 13 and 14.
+
+To rules and exemptions, use Chapter 15.
+
+To notification channels and the chat bot, use Chapters 16 and 12.
+
+The task’s own chain (Chapter 6) is separate from the pool. The chain is that task’s ordered profiles, with optional worker rotation. The pool is the panel-level failover for agents that are not pinned. A content-policy refusal fails over along a task chain to the next profile. It does not, by itself, trip the pool’s health breaker.
+
+Section 17 point 2. What the process owns.
+
+These settings cover both Compose settings and variables read by Artex processes. In Compose, dot env supplies values for substitution. Each service definition determines which values reach the container. For example, the supplied panel service passes separate Postgres fields and does not forward Artex underscore PG underscore D S N from dot env. See the service definitions in Docker Compose and podman slash compose dot yml (in the Podman-enabled application checkout).
+
+A binary installation reads its process environment directly. Changes take effect when the affected process starts. For Compose this means recreating the affected services.
+
+Artex underscore BIND underscore ADDR. Default: one twenty-seven dot zero dot zero dot one. Set zero dot zero dot zero dot zero only when another machine must open the console, and put a firewall or a T L S proxy in front. The host mapping for port 8788 stays on loopback.
+
+Artex underscore PG underscore wildcard or Artex underscore PG underscore D S N. Default: The bundled database. Point at external Postgres 16 or newer. There is no runtime switch. When present in the panel process environment, Artex underscore PG underscore D S N takes precedence over the parts. The parts percent-encode the password. A D S N leaves encoding to you.
+
+Artex underscore SANDBOX. Default: required. off is the degraded mode. Tasks log sandbox set to off. Leave required.
+
+Artex underscore SANDBOX underscore INTERACTIVE underscore SHELL. Default: Unset, off. 1, true, on, or yes lets agents with the interactive-shell switch open persistent shell sessions in the task worker. Never for the planner. Bash-only argument vector rules do not inspect what is typed into a session. Chapter 13.
+
+Artex underscore DOCKER underscore SOCK. Default: Docker: slash var slash run slash docker dot sock. Podman: none, you set it. The socket the runner mounts.
+
+Artex underscore RUNNER underscore TOKEN. Default: Generated at install. Shared secret between panel and runner. Recreate both after a change.
+
+Artex underscore L L M underscore PRIVATE underscore ENDPOINTS. Default: Empty. Comma-separated host colon port exceptions for eligible private model servers. Does not allow metadata or link-local addresses. The built-in Ollama endpoint at one twenty-seven dot zero dot zero dot one on port 11434 is a separate exception.
+
+Artex underscore NOTIFY underscore PRIVATE underscore ENDPOINTS. Default: Empty. Separate policy for notifications and the Telegram bridge. Protected management networks are blocked by default. See SECURITY dot M D.
+
+Artex underscore SHARED underscore BROWSER. Default: Off. true enables the live browser. Chapter 10.
+
+Artex underscore SHARED underscore BROWSER underscore LOCK underscore TIMEOUT. Default: fifteen minutes. How long an idle take-over lasts.
+
+Artex underscore NOISE underscore PROFILE. Default: Off. quiet, balanced, or aggressive. The Target noise card overrides this once you save it.
+
+Artex underscore UNTRUSTED underscore BOUNDARY. Default: On. 0, false, off, or no disables the framing around tool output. Leave it on.
+
+Artex underscore TASK underscore BUDGET underscore TOKENS and Artex underscore TASK underscore BUDGET underscore TURNS. Default: Unset, unlimited. Cap the whole task. Below 50,000 tokens no worker starts. 50,000 to 70,000 typically allows one worker and then wrap-up. Pick well above 70,000 for a real exploration. 0 means unlimited.
+
+Artex underscore INTENT underscore BUDGET underscore TOKENS and Artex underscore INTENT underscore BUDGET underscore TURNS. Default: Unset, unlimited. Cap one worker run.
+
+Artex underscore D N S underscore RESOLVERS. Default: The system resolver. off disables D N S enrichment. A list restricts which resolvers are used.
+
+Artex underscore TASK underscore D N S. Default: The engine’s resolver. Addresses the per-task egress proxy uses to resolve target names.
+
+Artex underscore ARCHIVE underscore STORAGE. Default: Local disk. s3 for cold task packages. task archive storage dot M D in the docs directory.
+
+Artex underscore GHIDRA underscore U R L. Default: Unset. Set by the Ghidra overlay. ghidra dot M D in the docs directory.
+
+Artex underscore TAMPER underscore HOOKS underscore ENABLED. Default: Off. Opt-in proxy hooks. traffic tamper hooks dot M D in the docs directory.
+
+Artex underscore TRUSTED underscore PROXIES. Default: Empty, trust nobody. Addresses of reverse proxies whose X-Forwarded-For you accept for login rate limits.
+
+Artex underscore R S I underscore LESSONS. Default: Off. shadow or inject. Chapter 19.
+
+Unisolated startup override (Artex underscore ALLOW underscore UNISOLATED or the dash dev insecure no isolation option). Default: Off. If active, the panel can start in a degraded state despite a failed isolation self-test. A banner identifies this state. See Chapter 16 for diagnosis.
+
+Artex underscore L L M underscore PROVIDER, Artex underscore L L M underscore MODEL, Artex underscore L L M underscore BASE underscore U R L, Artex underscore L L M underscore A P I underscore KEY, and Artex underscore L L M underscore PROXY seed a provider from the environment. The console profiles are the way you will edit this day to day. A profile saved in the console is checked against the same private-address rules as a connection test.
+
+The startup log line [config] snapshot is the effective configuration with secrets redacted. When a variable seems ignored, read that line from the panel logs (Chapter 2) and confirm the process you recreated is the one you edited.
+
+Section 17 point 3. Budgets, in practice.
+
+Leave budgets unset while you are learning Northwind. Turn them on when a task should die spending rather than wander.
+
+Near the reserve (the larger of 5% and 20,000 tokens, and 2 turns) the task wraps up: the planner writes a summary and a final judgment, and workers may only write back. Past the budget plus the reserve, the final judgment is skipped and the task ends timed out. Spend already recorded is restored after a restart, so a revived task that was already inside the reserve wraps up. It does not get a fresh worker budget.
+
+Chat, goal decomposition, and side questions are not counted. The per-worker estimate starts from 50,000 tokens and 10 turns until a worker finishes in this process.
+
+An operator resume from the console or the chat bot still works when you ask for it. Automatic revival from agent tools refuses a task that is timed out, settling, or budget-exhausted.
+
+Section 17 point 4. Keys.
+
+Two files, both outside the browsable data directory:
+
+jwt dot key signs session tokens. Replace it and every session dies. Startup will not overwrite an existing file.
+
+secret dot key (or Artex underscore SECRET underscore KEY) seals credentials. Startup will not overwrite it. If you lose it, sealed fields cannot be decrypted and the server refuses to start when those fields exist. Re-enter secrets in the console, or restore the key file. Rotation that re-encrypts in place is artex -rotate-secrets and scripts slash rotate-secrets dot sh. It also bumps the password version, which revokes sessions. Plan a short window. The procedure is in OPS dot M D in the docs directory.
+
+Section 17 point 5. Scanner user agent.
+
+Artex underscore TARGET underscore USER underscore AGENT, and the per-task opt-in described in scanner user agent dot M D in the docs directory, adds a stable User-Agent so a defender can correlate your traffic with an approved assessment. Turn it on when the authorization asks for that attribution. It does not change scope.
+
+Section 17 point 6. A checklist before a real engagement.
+
+Step 1. Isolation banner absent. Sandbox required. Runner up. Worker and egress-proxy images present.
+
+Step 2. Capture on. One tested model profile. Pool and task chain match the providers you are allowed to send target text to.
+
+Step 3. Company scope equals the written authorization. Task egress card matches it after you link the company. Unapproved discoveries left unapproved.
+
+Step 4. Turbo off until you have seen the approval path, then on only if the authorization allows unattended accepts.
+
+Step 5. Noise profile matches the rate the program asked for.
+
+Step 6. A backup of the database and of keys slash from before the engagement, if you may need to roll back.
+
+Chapter 18 is the same product from a shell, for the calls you will repeat.

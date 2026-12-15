@@ -1,0 +1,119 @@
+Chapter 2. The running system.
+
+This chapter names the processes that are already running and the files they share. You need it when a task fails before it does any work, or when you change an environment variable. Chapter 3 is how those processes pass a tool call, a packet, and a finding between them.
+
+The browser talks to one panel. The panel talks to Postgres and, for each task, asks a runner to start a worker and an egress proxy. The worker is where agent commands run. The proxy is what decides whether those commands may open a connection.
+
+Section 2 point 1. The pieces.
+
+Panel (artex). The console on port 8787 and the H T T P A P I. Holds the signing key and the key that seals secrets. For more, see OPS dot M D in the docs directory, ARCHITECTURE dot M D in the docs directory.
+
+Postgres. The graphs, findings, settings, and sealed credentials. The only database. For more, see Postgres 16 documentation. The bundled service is the Compose postgres container.
+
+Runner (artex-runner). The only process that holds the engine socket. Creates and removes per-task containers. For more, see SANDBOX dot M D in the docs directory.
+
+Worker image. One container per task. Commands run here as a non-root user, with a read-only root filesystem and the task directory mounted as the workspace. For more, see SANDBOX dot M D in the docs directory.
+
+Egress proxy image. One proxy per task. Deny-by-default allowlist of approved domains and addresses. Writes an audit log the task overview can show. For more, see SANDBOX dot M D in the docs directory.
+
+Recording proxy. Compose publishes port 8788 on host loopback. Stores eligible H T T P exchanges when capture is on. Worker capture depends on the build and backend (section 2.2). For more, see Chapter 3, Chapter 10, vulnerability traffic evidence dot M D in the docs directory.
+
+Language model. Anthropic, OpenAI-compatible, Ollama, or a bearer-token Bedrock gateway. Configured in the console. For more, see the provider’s own A P I docs. Chapter 5 for the profile form.
+
+M C P servers. Extra tools, remote or local. Optional. For more, see Chapter 14, M C P CONTAINERS dot M D in the docs directory, M C P SERVER dot M D in the docs directory.
+
+Since release 0.7.1 the per-task sandbox is the default (Artex underscore SANDBOX set to required). The task-start check verifies runner and backend health. Missing worker or proxy images can pass that check and fail later, when the runner tries to create the containers. Artex does not fall back to local execution in required mode. Artex underscore SANDBOX set to off is an explicit degraded mode: commands then run with the panel’s local executor, and the task event log records sandbox set to off.
+
+docker-compose dot sandbox dot yml is a compatibility file from before that default. Adding it does not change a current Compose stack. SANDBOX dot M D in the docs directory remains the component description. Read it for the trust boundary, and treat the overlay filename as historical.
+
+The panel does not mount the engine socket. The runner does. That split is the point of the sandbox: a prompt that convinces a worker to read a file can read the task workspace, and it cannot read keys slash or the database.
+
+Section 2 point 2. Docker and Podman, where they differ.
+
+Docker and Podman share the same console, A P I, and task lifecycle for a given build. The command examples describe the source-build Compose files. If you use published images or an overlay, keep the same files, project name, and rootless or rootful context you used for your deployment. For example, use docker-compose dot ghcr dot yml or podman slash compose dot ghcr dot yml if that is the file your stack uses. The Podman installation guide covers the rootless lifecycle helpers. The Podman deployment notes cover the rootful helpers.
+
+Worker capture depends on the build. The current Docker and Podman source builds support recording eligible worker H T T P and H T T P S exchanges. The published 0.7.1 images selected by default in the G H C R Compose files predate that feature. The Kubernetes backend also lacks worker capture. A decision on Task egress alone does not establish that Traffic has a copy. See the capture limits.
+
+Logs for the panel.
+
+For Docker, use Docker Compose logs for the Artex service, with the tail option set to one hundred lines.
+
+For Podman, use Podman Compose with the dot env file and the Compose file in the podman directory. Request the Artex logs, with the tail option set to one hundred lines.
+
+The runner and the database have the same service names: artex-runner and postgres.
+
+An environment change.
+
+Compose reads dot env when it creates a container. Editing the file, or restarting a container, leaves the previous environment in place until that service is recreated.
+
+With Docker, bring up just the Artex service in detached mode, using force recreate and no dependencies. The database and runner keep running.
+
+With Podman, use the same detached, force recreate, and no dependencies options for the Artex service, specifying the dot env file and the Podman Compose file.
+
+Artex underscore RUNNER underscore TOKEN is on both the panel and the runner. After you change it, recreate both. POSTGRES underscore PASSWORD is a special case: recreating the database container does not change the password already stored in the data volume. Recreating the panel does change the password the panel uses to connect. The two have to match.
+
+The engine socket.
+
+On Docker the runner mounts slash var slash run slash docker dot sock unless Artex underscore DOCKER underscore SOCK says otherwise. On Podman the Compose files have no default socket. dot env must set Artex underscore DOCKER underscore SOCK to the socket you enabled (slash run slash user slash user I D slash podman slash podman dot sock for a rootless user, slash run slash podman slash podman dot sock for rootful). The runner still sees that socket at slash var slash run slash docker dot sock inside its own container. It speaks the Docker-compatible A P I. You do not point Artex at a different product A P I.
+
+Task files on the host.
+
+Task workspaces live under data slash tasks slash I D. On Docker, with a native Linux bind mount, you can list that directory as the user who owns the checkout, subject to the permissions the server sets. On rootless Podman the worker’s user I D is mapped into your subuid range. Listing or deleting those files from the host uses podman unshare, for example podman unshare ls data slash tasks.
+
+SELinux.
+
+The Podman Compose files label data and skills as shared (colon lowercase z) and keys as private (colon uppercase Z). data cannot be private: the runner bind-mounts task directories out of it, and a private label locks the worker out. On Docker with SELinux enforcing, the opt-in overlay is docker-compose dot selinux dot yml. The Podman files already carry their labels.
+
+Still in development. Podman task runs. The operations the runner needs (creating a network, creating a read-only container, exec, D N S between containers on an internal network) have been checked against rootless Podman 6.1.4. The project docs do not yet record a full end-to-end task run on Podman. See the Podman known gaps and Chapter 20 for deployment troubleshooting.
+
+Section 2 point 3. Ports you will use.
+
+Port 8787, for Panel. The console and the A P I. Bound to one twenty-seven dot zero dot zero dot one unless Artex underscore BIND underscore ADDR says otherwise.
+
+Port 8788, for Recording proxy. Compose publishes the port on the host’s loopback interface. Inside the container the listener also serves the internal capture network. The standalone binary defaults to loopback.
+
+Port 5432, for Postgres, inside the Compose network. The panel. You do not need to publish it to use the console.
+
+The activity stream is same-origin on 8787. A reverse proxy in front of the panel must not buffer that stream. The nginx shape is in the Readme’s reverse-proxy section and in OPS dot M D in the docs directory.
+
+Section 2 point 4. Files that matter after install.
+
+keys slash jwt dot key. Existing sessions stop verifying. Everyone signs in again. Startup will not overwrite a key that is already there.
+
+keys slash secret dot key, or Artex underscore SECRET underscore KEY. Sealed values (model keys, M C P environment, task credentials, captured authorization headers) cannot be decrypted. The server refuses to start when sealed data exists and the key is missing or wrong.
+
+data slash. Traffic bodies, transcripts, task workspaces, local archives. The database can be healthy while this disk is full.
+
+skills slash. The skill files the panel loads. A G H C R install uses the skills baked into the image unless you mount a directory over slash app slash skills.
+
+dot env or config dot json. How the process finds Postgres, the runner token, and the bind address. The database wins over the file for settings you edit in the console.
+
+Back up the database and the key directory together. A database dump without the key directory cannot be read back into a working panel. scripts slash backup dot sh dumps the database. scripts slash backup dot sh --with-data also archives data slash. The procedure and the restore command are in OPS dot M D in the docs directory.
+
+Schema migrations are forward only. An older binary refuses a database that has a migration it does not ship. Take a dump before you upgrade if you may need the previous release.
+
+Section 2 point 5. Optional pieces you may not have enabled.
+
+Leave these off until a chapter tells you to turn them on.
+
+Shared browser. When off: Evidence, then Browser has no shared session to show. The seeded browser M C P is disabled by default. Enable it when: You need to inspect or take over a shared session. Chapter 10 explains the prerequisites.
+
+Ghidra sidecar. When off: The ghidra underscore tools report that the service is not configured. Enable it when: A task has a native binary to decompile. The overlay is docker-compose dot ghidra dot yml. The file is analyzed and never executed. ghidra dot M D in the docs directory.
+
+Egress guard. When off: The per-task proxy is still the sandbox boundary. This extra guard is a host firewall in front of the panel network. Enable it when: You want a Linux host firewall that allows outbound panel traffic only toward in-scope names. Rootful only. Readme dot M D in the egress guard directory.
+
+Kubernetes runner. When off: The Docker or Podman runner is the path this guide’s procedures use. Enable it when: You are deploying the Helm chart in deploy slash helm slash artex. Chapter 19 notes what that chart still leaves unfinished.
+
+S three task archives. When off: Cold task packages stay on local disk. Enable it when: data slash is filling with archives. task archive storage dot M D in the docs directory.
+
+Section 2 point 6. What the image already contains.
+
+A current panel image includes a scanner toolchain, nuclei templates under slash opt slash nuclei-templates, and four wordlists under slash opt slash wordlists (common dot txt, api dot txt, subdomains dot txt, params dot txt). The same lists live in wordlists slash in a checkout. Larger community lists are fetched on demand by wordlists slash fetch-seclists dot sh. The wordlist Readme describes the tiers.
+
+The knowledge pack baked into the binary gives the agents stable identifiers from MITRE ATTACK, the OWASP Web Security Testing Guide, and C W E. You do not edit it from the console. Licenses and regeneration are in Readme dot M D in the knowledge directory.
+
+Section 2 point 7. Accounts.
+
+The console has one operator account. The username is Artex. You set the password at first-time setup, before this guide begins. Sessions last seven days. Sign out revokes the current session. Changing the password revokes sessions as well.
+
+Still in development. The A P I checks credentials against user records and ties each new session to its user. There is no screen for inviting other operators or attaching an identity provider. Chapter 19 records that limit. Until it lands, treat the panel as a single-operator console and protect the Artex password accordingly.

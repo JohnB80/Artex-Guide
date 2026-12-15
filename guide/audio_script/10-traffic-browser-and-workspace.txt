@@ -1,0 +1,83 @@
+Chapter 10. Traffic, the browser, and the workspace.
+
+This chapter is the evidence desk: the recording proxy, the optional shared browser, the files a task writes, and the two history pages that show commands and model calls. Northwind already needed capture. Here is the rest of what those pages do.
+
+Section 10 point 1. Traffic.
+
+Open Traffic. The page shows H T T P exchanges that Artex recorded or ingested. With capture on, eligible requests from WebFetch, H T T P tools configured for recording, and the shared browser can appear here. The browser extension and H A R import can also supply exchanges. The page can filter and mark exchanges the rewrite engine has changed.
+
+With capture on, eligible worker H T T P and H T T P S exchanges can also appear here on supported builds (Chapter 2). Task egress shows connection decisions separately. H T T P enrichment uses a different path (Chapter 3). Sessions and Tool Execution hold the shell call and its result.
+
+Open one exchange to read the request and the response. Replay sends the recorded method, U R L, headers, and stored body again. Replay stays disabled while only a preview of the body is loaded. Wait until the full exchange is available.
+
+Recorded bodies under data slash traffic can fill the disk even when Postgres has space. Task archives and traffic use separate storage. Moving archives to S three (Chapter 17) leaves the traffic store in place.
+
+Deleting traffic permanently removes the original exchanges. Clearing all traffic ignores the current filters. Export any originals you still need, especially exchanges you have yet to bind. Findings keep their bound evidence snapshots in a separate store, even after you clear Traffic.
+
+System Settings, then Traffic retention controls automatic expiry. The default of 0 keeps traffic indefinitely. With a positive value, Artex removes records older than that many days at startup and once an hour. Prune now uses the last saved window. Bound snapshots survive pruning too.
+
+Import and export.
+
+The Traffic page has Import H A R and Export H A R. Captured from and Captured until use your browser’s local time. Both bounds are inclusive and apply to the list, count, and H A R export.
+
+The same operations are available through the A P I (Post request to slash api slash traffic slash import slash har, Get request to slash api slash traffic slash export slash har). The format and the limits are in traffic har dot M D in the docs directory. Use H A R when another tool already recorded a session you want in the same store, or when you need to hand a session to a tool that reads H A R.
+
+The browser extension.
+
+For a target you must sign into yourself (a challenge page, an email code, a second factor), the extension in extension slash captures the tab you are browsing.
+
+Step 1. Load the unpacked extension in Chrome or Edge (Developer Mode, Load unpacked, choose the extension slash directory).
+
+Step 2. In the popup, set the Artex U R L and a token, then Start capture on the tab.
+
+Step 3. Use the site. Text requests and responses are sent in batches to Post request to slash api slash traffic slash ingest. Binary bodies such as images and fonts are skipped. Bodies are truncated at 256 KiB. A batch holds at most 50 entries.
+
+Step 4. Stop when you are done.
+
+The captures land in the same traffic store as the proxy. They are still subject to the finding rules in Chapter 9: a quote has to match a stored body.
+
+Rewrite rules.
+
+Enabled rewrite rules change matching H T T P messages as they pass the capture proxy, on the request phase or the response phase. A rule that fails leaves the message unchanged. Rules are a convenience. They are not a security control.
+
+The proxy applies them. The console does not yet have the management screen. Create, update, and toggle rules through slash api slash traffic slash rewrite-rules. The field reference, priorities, and what is recorded on a bound snapshot are in traffic rewrite rules dot M D in the docs directory.
+
+Still in development. That document’s status section says the rule-management web U I is not in this change. The A P I and the proxy behavior are present. Tamper hooks, a separate opt-in mechanism for small Go hooks on the proxy, are behind Artex underscore TAMPER underscore HOOKS underscore ENABLED. Their A P I is slash api slash traffic slash hooks. Read traffic tamper hooks dot M D in the docs directory before you enable them. Leave them off for Northwind.
+
+SOCKS five and transparent proxy modes are documented beside the rewrite guide: traffic socks5 dot M D in the docs directory, traffic socks5 udp dot M D in the docs directory, and traffic transparent dot M D in the docs directory.
+
+Section 10 point 2. The shared browser.
+
+Evidence, then Browser is the live view of the optional shared browser. Ordinary runs do not automatically start a browser: the seeded browser M C P is disabled by default.
+
+Adjust. Set Artex underscore SHARED underscore BROWSER set to true (or start the process with the dash shared browser option) and recreate the panel. The lock timeout is Artex underscore SHARED underscore BROWSER underscore LOCK underscore TIMEOUT, default fifteen minutes.
+
+When a human challenge appears, acting tools are refused and the agent asks you. Take over, complete the challenge in the view, and Hand back. The agent continues in the same tab. An idle lock expires on its own.
+
+Profiles are isolated per task or chat session under the data directory’s browser-profiles tree. Traffic capture trusts Artex’s recording C A. Certificate verification is not disabled to make the browser work.
+
+On Linux the shared browser runs Chromium with the double-dash no sandbox option, as Playwright does in this image. The image has no setuid sandbox helper, and the container’s default seccomp profile does not give the executor user namespaces. A bug in the renderer is contained by the container and by that user I D, which can read task transcripts and workspaces. Open pages you are prepared to expose to that, and keep the image current. The Readme states this limit next to the feature. This guide repeats it because the button looks harmless.
+
+The browser M C P profile is listed under A I and Tools, then M C P. With capture on, Artex updates the seeded profile’s proxy configuration; an existing browser takes the change on restart. In required mode, a local stdio M C P server does not start as a process in the panel. Chapter 3 explains the shared browser’s separate requirements, and Chapter 14 covers task-scoped M C P containers.
+
+The playwright-cli skill is the agent’s command-line driver for browser actions. It is listed in Chapter 13. It is subject to the same scope and approval brakes as any other command.
+
+Section 10 point 3. Workspace.
+
+Workspace is a file manager over the data directory the agents write. The task header opens tasks slash I D. A worker session opens that intent’s folder when it exists.
+
+Open a file and the sheet has an editor and a Preview tab. Markdown is rendered. JSON, H T M L, and X M L are shown with line numbers. P N G, JPEG, GIF, WebP, B M P, I C O, and A V I F images are shown inline, up to 10 MiB, fetched through the download A P I. S V G is shown as source and is not rendered. Text over 200,000 characters or 5,000 lines is shown as plain text. Text past the server’s 2 MiB read limit shows its last 256 K B. Binary files offer a download.
+
+You can create directories, upload, edit, and delete. The file manager excludes task archives, egress audit records, and the internal directories for the capture C A, traffic index, and traffic bodies. Treat edits as operator actions the next worker will read. Prefer a message on Sessions when you want the agent to change its own file. Edit the file when you are supplying an input (a wordlist snippet, a note) and the path is one the description already points at.
+
+Section 10 point 4. Tool execution.
+
+Tool Execution lists calls that have already run, with aggregate counts per tool. Use it to answer “did anyone run this?” after the session scrollback has moved on. It is a history. It does not approve the next call. Approvals stay on the interception pages.
+
+Section 10 point 5. L L M recording.
+
+L L M Recording shows model request and response bodies when recording is enabled: filter by session, model, or task, then open a record. Full-body recording is off by default. Token usage is still metered when it is off.
+
+Records can contain target content and secrets that were in the prompt. Restrict who can open the panel. The L L M Recording page reads from Postgres; session transcripts under data slash transcripts slash are a separate store. See Chapter 2 for backups.
+
+Context telemetry for how large those prompts are getting is summarized in context telemetry dot M D in the docs directory. The experimental noa compactor, off by default, is Chapter 17 and Chapter 19.

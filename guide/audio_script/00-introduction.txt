@@ -1,0 +1,105 @@
+Artex User Guide. Introduction.
+
+This guide takes you from a first signed-in session to a working understanding of Artex: what the product is doing while a task runs, how you steer it, and where each control in the console fits.
+
+It describes the Artex behavior in this checkout, including changes listed as Unreleased in the changelog. Where a feature is partial, experimental, or not built, the chapter says so. Installation is assumed to be finished. Day-to-day configuration is included. For installation, use INSTALL dot M D or the Podman deployment docs. For maintenance, see OPS dot M D in the docs directory.
+
+Who this guide is for.
+
+You can sign in to a running Artex panel. You are responsible for an assessment you are allowed to run: a lab you operate, or a system covered by a written authorization. You do not need to have used Artex before.
+
+You do need a working language model profile before a task can explore. Chapter 5 sets that up. Container engines, the Model Context Protocol (M C P), and model providers are explained only far enough to operate Artex, with a pointer when you want the upstream documentation.
+
+The console is translated. This guide uses the English labels.
+
+What you are allowed to do with it.
+
+Artex drives real tools against real hosts. Use it only on systems you are authorized to test, inside the scope that authorization names, and within the impact limits that authorization sets. The running example in this guide is a fictional lab, lab dot northwind dot example. Substitute a host you are allowed to test. The name example is reserved for documentation and will not resolve to a system you should attack.
+
+This guide explains how to operate the product. It does not reproduce scanner playbooks, exploit steps, or proof-of-concept code. Each built-in skill is described by purpose, with the path of its skill dot M D.
+
+How the book is organized.
+
+Read it in order the first time. Later, use the table of contents as a reference.
+
+Orientation, Chapters 1 to 4. What Artex is, what is running, how the panel, sandbox, and graphs cooperate, and how the console is laid out.
+
+The Northwind assessment, Chapters 5 to 9. One authorized lab engagement, from an empty company to a triaged finding.
+
+The rest of the console, Chapters 10 to 16. Traffic, assets, chat, agents, skills, tools, M C P, guardrails, and administration.
+
+Reference, Chapters 17 to 22. Configuration you can still change, a worked H T T P A P I, unfinished work, faults, a glossary, and where the other docs live.
+
+Chapters 5 through 9 follow one engagement, Northwind Analytics. Later chapters refer back to it when a screen is easier to understand against a task you have already seen.
+
+Conventions.
+
+Console labels are read by name, such as New Task or System Settings. In the written guide, these labels appear in bold. Code samples and diagrams are described in words; consult the corresponding written chapter for exact commands, syntax, or diagram details.
+
+When a command differs between engines, you will hear a Docker version and a Podman version. For example:
+
+For Docker, from the application repository root, use Docker Compose logs for Artex and request the last fifty lines.
+
+For Podman, from the same directory, use Podman Compose with the dot env file and the Podman Compose file, and request the last fifty lines of Artex logs.
+
+When a step lives entirely in the browser, the engine does not matter.
+
+Callouts:
+
+You should see describes the result of a procedure.
+
+Still in development marks work this tree has not finished.
+
+Adjust marks a setting you change after install, and what that change affects.
+
+Command examples and application paths refer to the Artex application checkout, not this documentation-only repository. The written guide includes links to the relevant reference documents.
+
+A note on the two engines.
+
+The same console and H T T P A P I serve Docker and Podman. Use the same chapters for either engine. For host commands, use the Compose files and overlays from your installation; image contents and lifecycle helpers can vary by build. Chapter 2 covers those differences. Chapter 19 separates the verified Podman engine operations from the outstanding end-to-end coverage.
+
+Table of contents.
+
+Chapter 1. What Artex is.
+
+Chapter 2. The running system.
+
+Chapter 3. How the parts work together.
+
+Chapter 4. The console.
+
+Chapter 5. Prepare the engagement.
+
+Chapter 6. Create and start the task.
+
+Chapter 7. Watch and steer a run.
+
+Chapter 8. Approvals, scope, and Turbo.
+
+Chapter 9. Findings, evidence, and reports.
+
+Chapter 10. Traffic, the browser, and the workspace.
+
+Chapter 11. Assets, coverage, and sync.
+
+Chapter 12. Chat and the chat bot.
+
+Chapter 13. Agents, skills, and tools.
+
+Chapter 14. M C P.
+
+Chapter 15. Guardrails.
+
+Chapter 16. Administration.
+
+Chapter 17. Configuration after install.
+
+Chapter 18. The H T T P A P I.
+
+Chapter 19. Still in development.
+
+Chapter 20. When something looks wrong.
+
+Chapter 21. Glossary.
+
+Chapter 22. Where to read more.

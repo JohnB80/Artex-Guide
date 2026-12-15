@@ -1,0 +1,63 @@
+Chapter 14. M C P.
+
+M C P is how Artex gains tools that are not compiled into it, and how an external client can call Artex. This chapter is the operator’s view. The protocol itself is specified by the Model Context Protocol project. When you need message shapes, read that specification. When you need Artex’s flags, stay here.
+
+Section 14 point 1. Servers you attach.
+
+Open A I and Tools, then M C P.
+
+Each row is a server the agents may call. The seeded browser server is disabled until you enable it. A ScopeSentry placeholder may exist disabled, with an empty U R L, so a fresh database has the row. Fill it in when you have an instance, or ignore it.
+
+Transports:
+
+H T T P (streamable H T T P). A remote server that speaks the current stream. In the required sandbox: The client runs from the panel, with the existing U R L checks.
+
+S S E. A legacy server. The event stream is usually Get request to slash sse and JSON-R P C goes to slash message question mark sessionId equals ellipsis. Put slash sse in the U R L. Send Authorization colon Bearer if the server requires it. In the required sandbox: Same as H T T P: remote client, not a local process.
+
+stdio. A local command whose stdin speaks M C P. In the required sandbox: The panel does not start the process. Task-scoped containers do, when a runner profile allows that image. M C P CONTAINERS dot M D in the docs directory.
+
+Save the row, then Refresh to pull the tool list. Open the tools list to see what the server offered. Visibility controls which agents may see the server. Environment variables on the row are sealed at rest and shown masked.
+
+Agent requests to create or edit a server require operator approval even in Turbo. A change you save yourself in the console takes effect without a second approval.
+
+Retry appears when the page cannot load saved records or visibility settings. It requests those records again. Refresh asks the server for its tool list. A failed read can reflect a temporary problem loading the page.
+
+Task-scoped stdio containers.
+
+With the sandbox required, an administrator-owned runner profile names the image, the command, and the memory limit. The task reuses its workspace and its egress scope. The M C P process is a separate container from the worker’s shell. Pause, deletion, and a failed call clean those containers up. Kubernetes is not a backend for this path. The runner returns an error, and it does not fall back to starting the process on the panel.
+
+An optional rea image recipe is in M C P CONTAINERS dot M D in the docs directory. Build it on the same engine the runner uses. The rea skill assumes that server. Without the image and the profile, the skill has nothing to call. The agent is instructed to say so and continue with other tools.
+
+Ghidra.
+
+Ghidra is not an M C P server in the default stack. It is an optional H T T P sidecar, internal to Compose, with no host port. The tools are the built-in ghidra underscore set. ghidra dot M D in the docs directory is the trust boundary and the troubleshooting list. If ghidra underscore status says the service is not configured, the sidecar overlay is not running. Enable docker-compose dot ghidra dot yml or leave the skill unused.
+
+G S C.
+
+The gsc-sast skill expects a G S C deployment you run, reached as an M C P server. The skill file names the image and the root allowlist. Add the server on this page the same way as any other H T T P M C P server, then refresh.
+
+Section 14 point 2. Artex as an M C P server.
+
+cmd slash artex-mcp-server is a small stdio process an external M C P client (an I D E, another agent host) can launch. It calls your panel’s H T T P A P I with a bearer token.
+
+Artex underscore U R L. Required: Yes. H T T P or H T T P S base U R L of the panel. Credentials inside the U R L are rejected.
+
+Artex underscore TOKEN. Required: Recommended. The operator J W T from Chapter 18. It is not written into logs.
+
+Build:
+
+To build the standalone M C P server from the application checkout, use Go build with the trim path option, name the output Artex M C P server, and point it at the corresponding command package under the cmd directory.
+
+Tools the client can call:
+
+Read: health, list and get tasks, list findings, task coverage, the coverage frontier, task egress, the task report.
+
+Act: create a task, start a finding retest.
+
+Approvals are not exposed. The external client cannot click Allow through this server. You still approve in the console or through the chat bot. Redirects are refused so the bearer token cannot be sent to another origin. The tool list and the limits are in M C P SERVER dot M D in the docs directory.
+
+There is also cmd slash artex-mcp-bridge in the tree. Treat M C P SERVER dot M D in the docs directory as the operator document for the stdio server above. If you wire a bridge, read that command’s source header and tests before you point it at a panel, and use a token you can revoke by signing out.
+
+Section 14 point 3. What to enable for Northwind.
+
+Nothing on this page is required for the assessment in Chapters 5 through 9. Add a server when a skill in Chapter 13 says the engagement needs it, refresh the tool list, and confirm the agent visibility. Then watch the first call in Tool Execution to see that it ran in the task you think it did.

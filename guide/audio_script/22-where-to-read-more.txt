@@ -1,0 +1,107 @@
+Chapter 22. Where to read more.
+
+Use this chapter when a topic in the guide names a system and you want the document that goes further. Paths are from the repository root.
+
+Section 22 point 1. Operate the installation.
+
+Install, first password, images. See INSTALL dot M D, Artex Readme dot M D.
+
+Podman Compose, socket, SELinux, and known gaps. See Readme dot M D in the podman directory.
+
+Startup, config precedence, backup, restore, key rotation. See OPS dot M D in the docs directory.
+
+What changed, including unreleased work. See CHANGELOG dot M D.
+
+Reporting a bug in Artex. See CONTRIBUTING dot M D.
+
+Reporting a vulnerability in Artex. See SECURITY dot M D.
+
+Section 22 point 2. How the program is put together.
+
+How a tool call crosses the panel, the sandbox, and the two proxies. See Chapter 3.
+
+Sandbox components, the egress allowlist, and which tools the worker image contains. See SANDBOX dot M D in the docs directory.
+
+Package map, trust boundaries, the path from goal to finding. See ARCHITECTURE dot M D in the docs directory.
+
+Why the bubblewrap note is not a backend you select. See bubblewrap backend plan dot M D in the docs directory.
+
+Managed-execution scope and audit. See managed execution scope and audit dot M D in the docs directory.
+
+Lessons from the execution-scope work. See rsi lessons dot M D in the docs directory, R S I dot M D.
+
+Section 22 point 3. Evidence and traffic.
+
+How a finding keeps a request and a response, and what artex-evidence-verify checks. See vulnerability traffic evidence dot M D in the docs directory.
+
+Rewrite rules. See traffic rewrite rules dot M D in the docs directory.
+
+H A R import and export. See traffic har dot M D in the docs directory.
+
+SOCKS five, U D P, transparent proxy. See traffic socks5 dot M D in the docs directory, traffic socks5 udp dot M D in the docs directory, traffic transparent dot M D in the docs directory.
+
+Tamper hooks. See traffic tamper hooks dot M D in the docs directory.
+
+Prompt size and context. See context telemetry dot M D in the docs directory.
+
+Stable User-Agent for defenders. See scanner user agent dot M D in the docs directory.
+
+Section 22 point 4. Optional services.
+
+M C P servers inside task containers, including the rea image. See M C P CONTAINERS dot M D in the docs directory.
+
+Artex as an M C P server for an external client. See M C P SERVER dot M D in the docs directory.
+
+Protocol the servers speak. See the Model Context Protocol specification at modelcontextprotocol.io.
+
+Ghidra sidecar. See ghidra dot M D in the docs directory.
+
+Host egress firewall (rootful, opt-in). See Readme dot M D in the egress guard directory.
+
+Cold archives in S three. See task archive storage dot M D in the docs directory.
+
+Telegram bot commands and approval buttons. See chat bridge dot M D in the docs directory.
+
+Wordlists baked into the image. See Readme dot M D in the wordlists directory.
+
+ATTACK, W S T G, and C W E identifiers baked into the binary. See Readme dot M D in the knowledge directory.
+
+ScopeSentry, the external scanner the sync page talks to. See the ScopeSentry project documentation.
+
+Container engines: Docker’s documentation for Compose, and Podman’s documentation for podman compose, sockets, and rootless port mapping. Postgres’s documentation for users, S S L modes, and backups if you run a database outside the bundled container. Your model provider’s documentation for base U R Ls, keys, and content-policy refusals.
+
+Section 22 point 5. Skills.
+
+Each skill’s procedure stays in its file. Chapter 13 is the index.
+
+api-recon. See the skill dot M D file in the api recon skill directory.
+
+api-security. See the skill dot M D file in the api security skill directory.
+
+bbot-recon. See the skill dot M D file in the bbot recon skill directory.
+
+codeaudit. See the skill dot M D file in the codeaudit skill directory.
+
+edr-bypass-re. See the skill dot M D file in the edr bypass re skill directory.
+
+finding-evidence. See the skill dot M D file in the finding evidence skill directory.
+
+ghidra. See the skill dot M D file in the ghidra skill directory.
+
+gsc-sast. See the skill dot M D file in the gsc sast skill directory.
+
+nuclei-scan. See the skill dot M D file in the nuclei scan skill directory.
+
+patch-diff. See the skill dot M D file in the patch diff skill directory.
+
+playwright-cli. See the skill dot M D file in the playwright cli skill directory.
+
+rea. See the skill dot M D file in the rea skill directory.
+
+scopesentry. See the skill dot M D file in the scopesentry skill directory.
+
+third-party-code-review. See the skill dot M D file in the third party code review skill directory.
+
+Section 22 point 6. Other documents, and who they are for.
+
+For install steps, use the deployment documents in section 22.1. Benchmark notes in XBOW BENCHMARK dot M D in the docs directory and the audit writeups under docs slash are for people changing the product. The operator path is the guide’s table of contents.

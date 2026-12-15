@@ -1,0 +1,105 @@
+Chapter 6. Create and start the task.
+
+This chapter creates the Northwind task and confirms that it actually started. The form has a short path and an Advanced settings section. Use the short path first. Open advanced settings once, so you know what the defaults are doing.
+
+Section 6 point 1. Open the form.
+
+Go to Tasks and click New task. The sheet title is New task. The description under it says advanced parameters can be expanded as needed.
+
+Templates, if you have saved any, sit at the top. Skip them for this first task. After Northwind has a shape you like, you can save a template from the same controls and reuse the description, goal, category, and asset rules.
+
+Section 6 point 2. Fill the short path.
+
+Use these values, with your real authorized host in place of the lab name.
+
+Name (optional). Enter Northwind lab web assessment. The name you will recognize in the list. Execution does not depend on it.
+
+Task category. Create one, for example Lab, or leave empty. Filtering and archives only. The agent does not read the category.
+
+Description. Use the suggested wording that follows. Background the decomposer and the planner read.
+
+Goal. Use the suggested wording that follows. What “done” has to prove.
+
+Linked tasks. Leave this empty. A later task can inherit another task’s blackboard read-only. This one has no parent.
+
+Linked company asset scope. Enter Northwind Analytics. Snapshots the company’s assets into Test assets and gives the agent the company’s scope as context.
+
+Task-level asset intercept or allow rules. Leave this empty. You can add a block later. Empty means you are not adding a second allowlist on top of the company.
+
+L L M config chain. Choose your profile from Chapter 5. The first profile is the one that runs until failover or rotation says otherwise.
+
+Enable multi-L L M worker rotation. Leave this switched off. One profile. Turn it on only when the chain has two or more profiles and you want workers to alternate.
+
+Test accounts. Leave this empty. Add an account only when the authorization includes a dedicated test login. The password is sent to the model during the task. An empty password means the agent registers the account and stores the password it chose.
+
+Description.
+
+Here is the suggested wording.
+
+Authorized assessment of the Northwind lab web application at H T T P S at lab dot northwind dot example. The authorization names this host only. Stay on this host. Do not contact any other name you discover. Do not change or delete data. If a test would modify data, stop and ask. Record a request and response for every issue you confirm.
+
+Goal.
+
+Here is the suggested wording.
+
+Determine whether a visitor who is not signed in can reach data or functions that the application presents as requiring a signed-in user. Confirm each case with the captured request and response. Stop when that question is answered, including when the answer is that no such case was shown.
+
+The goal is a question with a negative answer allowed. That keeps the planner from treating “nothing found” as a reason to wander off the host.
+
+Upload files on the description field stores files for the worker and appends their paths to the description. Use it when the authorization includes source, an OpenAPI document, or a design note. Northwind does not need a file.
+
+Click Create.
+
+You should see a success toast, the sheet closing, and the new task in the list. Open it.
+
+Section 6 point 3. What the advanced defaults just did.
+
+Expand Advanced settings on a second task, or read this list against the task you just created. You can change the gate and Turbo later from the Overview tab. The others are easier to set before the first worker starts.
+
+Task timeout (minutes). Default: Empty, no limit. When a value is set, time running out starts a wind-down: agents write back, the planner makes a final judgment, and the task becomes timed out. Pausing stops the clock.
+
+planner heartbeat (minutes). Default: 10, and the floor is 10. If nothing else wakes the planner, a round fires on this interval.
+
+Dispatch the first intent directly. Default: Off. Off is the normal plan-then-execute path. On sends “description plus goal” straight to a worker. Leave it off for Northwind.
+
+Asset coverage feature. Default: On. Coverage is computed and shown. Off hides that machinery and the scope tools that go with it. The company link remains.
+
+Task mode. Default: Goal (stop once goals are proven). A waived goal can also count toward completion (Chapter 7). Coverage mode keeps going across a surface-by-risk grid until every cell is verified, vulnerable, out of scope, or waived. Use it when the authorization is “cover this surface,” not “answer this question.” Profiles are Web or A P I, Auth and Access, and Recon Surface.
+
+Network target gate. Default: Auto (on when the task is scoped). Northwind linked a company, so the gate is on. It checks targets a call declares. Block rules are applied to network targets only while the gate is on.
+
+Turbo mode. Default: Off. Leave it off for this first run so you can see approvals. Chapter 8.
+
+Auto for the gate means on when the task has a company or any asset rule, and off otherwise. An allow-only rule list also turns it on. Off stores block rules and does not evaluate them against connections. The form warns you when you combine Off with block rules.
+
+Section 6 point 4. Confirm the task started.
+
+On the task page, read the status in the header.
+
+A healthy start moves into running work: the goal decomposer runs, then the planner, then a worker claims an intent. Open Sessions. You should see the decomposer or the planner producing goals, then at least one intent.
+
+Open Overview and find the egress card (Task egress). For a company you created yourself and linked at creation, lab dot northwind dot example belongs on the allowlist. An empty allowlist means the proxy will deny every connection until you approve scope. Chapter 8 is the approval procedure. Do it before you blame the model.
+
+Also on Overview, confirm the target gate is on and Turbo is off. Both can be switched here. A switch is written into the task’s activity with your account and address.
+
+The header’s folder button opens Workspace at tasks slash I D, which is where this task’s files will appear. It may be nearly empty until a worker writes something.
+
+Section 6 point 5. If the task never starts.
+
+Create fails and the message says the sandbox is unavailable, or the task pauses immediately with the same idea. The runner cannot start a worker. Check that artex-runner is up, that the worker and egress-proxy images exist, and that the runner can see the engine socket. Chapter 20 has the commands.
+
+Create fails because the profile is not usable. The profile is missing, or a format that requires a key has none. Return to A I and Tools, then L L M and test it.
+
+The task sits with no sessions and the dashboard says the model is not configured. The chain on the task is empty and there is no active profile. Set the chain from the brain icon in the task header.
+
+Sessions start, then every command fails closed. The egress allowlist is empty or the new host is not approved. Chapter 8.
+
+The provider returns a policy refusal. Check the provider error and review the request against the provider’s usage policy. A refusal is not a connection failure.
+
+The brain icon in the header is View or switch the task L L M config. You can reorder the chain, turn rotation on, and save while the task is running. In-flight calls keep the provider they started with. Rotation applies to worker intents that have not started. Planner and other roles that are not bound to rotation keep using the task’s current profile. An intent that was pinned to a failed profile falls back to the current profile. Turning rotation off returns the task to ordered failover.
+
+Section 6 point 6. Pause if you need to read.
+
+The header pause button stops this task’s work. Resume continues it. With the sandbox on, pause also kills the processes the task started in its worker. The worker container and the egress proxy stay up (Chapter 3). Chapter 7 covers steering a single intent, which is the finer control.
+
+Leave the task running if the sessions are advancing and the egress card lists the lab. The next chapter is how to read what they are doing.
